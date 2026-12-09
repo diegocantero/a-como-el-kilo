@@ -32,6 +32,8 @@ MODEL_NAMES = {
     "chronos": "IA de series de tiempo (Chronos)",
 }
 
+EDU_NOTE = ("⚠️ Proyecto educativo y personal, sin relación con el DANE ni con la Central Mayorista de Antioquia. Los pronósticos son estimaciones de modelos y pueden equivocarse: no son asesoría financiera ni de compra. Usalos bajo tu propio criterio.")
+
 HOW_TO_READ = """
 ### Cómo leer este tablero
 
@@ -240,7 +242,7 @@ def build_app():
     with gr.Blocks(title="PrecioCentral Medellín") as app:
         gr.Markdown(f"# PrecioCentral Medellín\nPronóstico semanal de precios al por mayor en la Central "
                     f"Mayorista de Antioquia (datos del DANE). Último dato: semana del **{origin}**. "
-                    f"Son estimaciones, no promesas.")
+                    f"Son estimaciones, no promesas.\n\n> {EDU_NOTE}")
         with gr.Tab("Qué hacer"):
             gr.Markdown("Sugerencias para las próximas **4 semanas**. Tocá la pestaña *Producto* para ver el detalle.")
             gr.Markdown(actions_markdown(fc))

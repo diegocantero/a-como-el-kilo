@@ -5,6 +5,10 @@ Each forecast comes with a P10–P50–P90 range and a short explanation of what
 The data is DANE SIPSA, 2012 to present. The project plan is in [PLAN.md](PLAN.md), the data notes
 in [docs/eda.md](docs/eda.md), and the backtest numbers in [docs/results.md](docs/results.md).
 
+> **Educational project.** Personal learning project, not affiliated with DANE or the Central
+> Mayorista de Antioquia. Forecasts are model estimates and can be wrong; they are not financial
+> or purchasing advice.
+
 **Live site (Spanish):** https://diegocantero.github.io/preciocentral-medellin/
 
 ## Quick start (Windows, Git Bash)
