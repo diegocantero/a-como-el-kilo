@@ -12,3 +12,4 @@ data/raw/
 .codegraph/
 reports/dashboard.log
 *.egg-info/
+linkedin/
