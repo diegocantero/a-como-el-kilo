@@ -3,6 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
+license = { text = "MIT" }
 name = "preciocentral"
 version = "0.1.0"
 description = "Weekly wholesale price forecasts for the Central Mayorista de Antioquia (Medellin)"

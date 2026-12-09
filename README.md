@@ -103,3 +103,7 @@ None of this is set up yet.
 
 See "Known gaps" in [docs/eda.md](docs/eda.md): no fuel price, and the
 weather zones are a first approximation. Nothing has been deployed to Hugging Face.
+
+## License
+
+Code: [MIT](LICENSE). Third-party data keeps its own terms; see [ATTRIBUTION.md](ATTRIBUTION.md).
