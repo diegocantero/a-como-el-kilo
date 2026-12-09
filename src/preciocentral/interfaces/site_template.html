@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrecioCentral Medellín — Pronóstico de precios</title>
+<meta name="description" content="Pronóstico semanal de precios al por mayor en la Central Mayorista de Antioquia, con datos abiertos del DANE (SIPSA).">
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<style>
+:root{--bg:#faf9f6;--panel:#fff;--fg:#1f1f1c;--muted:#6b6a63;--line:#e4e2da;--up:#b3261e;--down:#1e7a46;--c1:#2a6f97;--c2:#d9822b;--band:rgba(120,120,120,.18)}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1a18;--panel:#232321;--fg:#ecebe6;--muted:#a3a29a;--line:#3a3935;--up:#f2847b;--down:#6fcf97;--c1:#6cb4dd;--c2:#f0a35a;--band:rgba(200,200,200,.14)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:20px}
+h1{font-family:Georgia,serif;font-weight:400;font-size:1.7rem;margin:0}
+h2{margin:0;font-size:1.15rem;font-weight:600}
+h3{margin:0;font-size:1rem;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.up{color:var(--up)}.down{color:var(--down)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.act{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.act ul{margin:0;padding-left:1.1em}
+.act li{cursor:pointer;padding:2px 0}
+.act li:hover{text-decoration:underline}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);max-width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.kpi b{display:block;font-family:Georgia,serif;font-weight:400;font-size:1.6rem;font-variant-numeric:tabular-nums}
+.advice{border-left:3px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.tag{display:inline-block;padding:0 8px;border-radius:999px;border:1px solid currentColor;font-size:.85rem}
+#chart{position:relative}
+#chart svg{display:block;width:100%}
+#chart text{fill:var(--muted);font-size:11px}
+#chart .domain,#chart .tick line{stroke:var(--line)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:.8rem;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted)}
+.sw{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.9rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.8rem;color:var(--muted);font-weight:600}
+tbody tr.click{cursor:pointer}
+details summary{cursor:pointer;font-weight:600}
+details ul{margin:8px 0 0;padding-left:1.2em}
+footer{font-size:.8rem;color:var(--muted)}
+a{color:var(--c1)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>PrecioCentral Medellín</h1>
+  <p class="muted">Pronóstico semanal del precio <b>al por mayor por kilo</b> en la Central Mayorista de Antioquia, con datos abiertos del DANE. Último dato: <span id="origin">—</span>. Son estimaciones, no promesas.</p>
+</header>
+
+<section class="card">
+  <h2>Qué hacer este mes</h2>
+  <p class="muted small">Sugerencias según el pronóstico a 4 semanas. En una tienda o plaza el precio será más alto que el mayorista: fijate en el <b>% de cambio</b>, no en el valor en pesos. Tocá un producto para ver el detalle.</p>
+  <div class="acts" id="acts"></div>
+</section>
+
+<section class="card" id="product">
+  <div class="row"><h2>Producto</h2><select id="sel" aria-label="Producto"></select></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="advice" id="advice"></div>
+  <div id="chart"></div>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c1)"></i>Precio promedio semanal</span>
+    <span><i class="sw" style="background:var(--band)"></i>Precio más bajo y más alto de cada semana</span>
+    <span><i class="sw" style="background:var(--c2)"></i>Precio esperado</span>
+    <span><i class="sw" style="background:var(--c2);opacity:.3"></i>Rango probable (8 de cada 10 veces)</span>
+  </div>
+  <p class="small" id="why"></p>
+</section>
+
+<section class="card">
+  <h2>Todos los productos</h2>
+  <p class="muted small">Ordenados por cambio esperado en 4 semanas. Rojo = se espera que suba, verde = que baje.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Producto</th><th>Hoy</th><th>Semana próxima</th><th>En 4 semanas</th><th>Cambio</th><th>Sugerencia</th></tr></thead>
+    <tbody id="all"></tbody>
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>Historial: predicción vs precio real</h2>
+  <p class="muted small">Cada pronóstico se guarda tal como se hizo y no se modifica. Cuando el DANE publica el precio real de esa semana, se compara acá.</p>
+  <p id="logsum"></p>
+  <div class="tw"><table>
+    <thead><tr><th>Producto</th><th>Hecha el</th><th>Para la semana del</th><th>Esperado</th><th>Rango probable</th><th>Real</th><th>Error</th><th>¿En rango?</th></tr></thead>
+    <tbody id="log"></tbody>
+  </table></div>
+</section>
+
+<details class="card">
+  <summary>Cómo leer esto</summary>
+  <ul class="small">
+    <li><b>Precios:</b> al por mayor, por kilo, en pesos, de la Central Mayorista de Antioquia, publicados cada semana por el DANE (SIPSA).</li>
+    <li><b>Precio esperado:</b> el valor más probable según el modelo.</li>
+    <li><b>Rango probable:</b> donde debería caer el precio 8 de cada 10 veces. Si es muy ancho, el modelo está poco seguro.</li>
+    <li><b>Error típico:</b> en pruebas con datos pasados se equivocó en promedio cerca de 6% para la semana siguiente y cerca de 14% a 4 semanas. Por eso un cambio menor a 5% se toma como estable.</li>
+    <li><b>Las sugerencias</b> son una guía práctica, no una garantía ni asesoría financiera.</li>
+  </ul>
+</details>
+
+<footer>Fuente: DANE – SIPSA, Open-Meteo, NOAA (ONI), Banco de la República (TRM). Código abierto en <a href="https://github.com/diegocantero/preciocentral-medellin">GitHub</a>.</footer>
+</main>
+
+<script>
+const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const cop = (v) => (v === '' || v == null || isNaN(+v)) ? '—' : '$' + Math.round(+v).toLocaleString('es-CO');
+const pct = (v) => (v > 0 ? '+' : '') + (+v).toFixed(1).replace('.', ',') + '%';
+const cls = (v) => v >= 5 ? 'up' : v <= -5 ? 'down' : '';
+const parse = d3.utcParse('%Y-%m-%d');
+const fdate = (d) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, attrs); e.append(...kids); return e; };
+const ACT_CLS = {buy: 'up', wait: 'down', steady: ''};
+
+let FC, HIST, current;
+
+function summary() {
+  const by = d3.group(FC, (r) => r.product);
+  return [...by].map(([product, rs]) => {
+    const h1 = rs.find((r) => +r.horizon === 1), h4 = rs.find((r) => +r.horizon === 4);
+    return {product, h1, h4, change4: +h4.change4, next: (+h1.p50 / +h1.latest_price - 1) * 100};
+  }).sort((a, b) => b.change4 - a.change4);
+}
+
+function pick(p) {
+  current = p;
+  document.getElementById('sel').value = p;
+  history.replaceState(null, '', '#' + encodeURIComponent(p));
+  drawProduct();
+}
+
+function drawActions(S) {
+  const groups = [
+    ['buy', 'Comprar antes', 'Se espera que suban 5% o más. Si comprás: abastecete o pactá precio ya. Si vendés: no rebajes.'],
+    ['wait', 'Esperar y comprar poco', 'Se espera que bajen 5% o más. Si comprás: comprá por semana y en poca cantidad. Si vendés: rotá el inventario rápido.'],
+    ['steady', 'Comprar normal', 'Cambios menores a 5%, dentro del error normal. Seguí tu rutina.'],
+  ];
+  const box = document.getElementById('acts');
+  for (const [key, title, hint] of groups) {
+    let rows = S.filter((r) => r.h4.action === key);
+    if (key === 'wait') rows = rows.reverse();
+    const ul = el('ul');
+    for (const r of rows) {
+      const li = el('li', {}, r.product + ' ', el('span', {className: cls(r.change4), textContent: pct(r.change4)}),
+        r.h4.uncertain === 'True' ? ' · poco seguro' : '');
+      li.onclick = () => { pick(r.product); document.getElementById('product').scrollIntoView({behavior: 'smooth'}); };
+      ul.append(li);
+    }
+    box.append(el('div', {className: 'act'}, el('h3', {className: ACT_CLS[key], textContent: `${title} (${rows.length})`}),
+      el('p', {className: 'muted small', textContent: hint}), ul));
+  }
+}
+
+function drawTable(S) {
+  const tb = document.getElementById('all');
+  for (const r of S) {
+    const tr = el('tr', {className: 'click'},
+      el('td', {textContent: r.product}), el('td', {textContent: cop(r.h1.latest_price)}),
+      el('td', {textContent: cop(r.h1.p50)}), el('td', {textContent: cop(r.h4.p50)}),
+      el('td', {className: cls(r.change4), textContent: pct(r.change4)}),
+      el('td', {className: ACT_CLS[r.h4.action], textContent: r.h4.label + (r.h4.uncertain === 'True' ? ' (poco seguro)' : '')}));
+    tr.onclick = () => { pick(r.product); document.getElementById('product').scrollIntoView({behavior: 'smooth'}); };
+    tb.append(tr);
+  }
+}
+
+function drawProduct() {
+  const fc = FC.filter((r) => r.product === current).sort((a, b) => a.horizon - b.horizon);
+  const h1 = fc[0], h4 = fc[fc.length - 1];
+  const kp = document.getElementById('kpis'); kp.replaceChildren();
+  const chg = (v) => el('span', {className: cls(v), textContent: pct(v)});
+  kp.append(
+    el('div', {className: 'kpi'}, el('span', {className: 'muted small', textContent: 'Hoy'}), el('b', {textContent: cop(h1.latest_price)}), el('span', {className: 'muted small', textContent: 'por kg, última semana'})),
+    el('div', {className: 'kpi'}, el('span', {className: 'muted small', textContent: 'Semana próxima'}), el('b', {textContent: cop(h1.p50)}), el('span', {className: 'muted small'}, chg((h1.p50 / h1.latest_price - 1) * 100), ' frente a hoy')),
+    el('div', {className: 'kpi'}, el('span', {className: 'muted small', textContent: 'En 4 semanas'}), el('b', {textContent: cop(h4.p50)}), el('span', {className: 'muted small'}, chg(+h4.change4), ' frente a hoy')));
+  const ad = document.getElementById('advice'); ad.replaceChildren();
+  ad.append(el('p', {}, el('b', {textContent: 'Sugerencia: '}), el('span', {className: 'tag ' + ACT_CLS[h4.action], textContent: h4.label})),
+    el('p', {textContent: h4.summary}), el('p', {textContent: h4.buyer}), el('p', {textContent: h4.seller}));
+  if (h4.uncertain === 'True') ad.append(el('p', {className: 'small', textContent: '⚠️ Poco seguro: el rango probable es muy ancho. Tomalo como una pista y confirmá precios con tu proveedor antes de decisiones grandes.'}));
+  document.getElementById('why').textContent = h4.why ? '¿Por qué? Lo que más pesa en el pronóstico: ' + h4.why + '.' : '';
+  drawChart(fc);
+}
+
+function drawChart(fc) {
+  const box = document.getElementById('chart'); box.replaceChildren();
+  const hist = HIST.filter((r) => r.product === current).map((r) => ({d: parse(r.date), mean: +r.mean, lo: +r.min, hi: +r.max})).sort((a, b) => a.d - b.d);
+  if (!hist.length) return;
+  const f = fc.map((r) => ({d: parse(r.target_date), p10: +r.p10, p50: +r.p50, p90: +r.p90}));
+  const last = hist[hist.length - 1];
+  const fl = [{d: last.d, p10: last.mean, p50: last.mean, p90: last.mean}, ...f];
+  const W = box.clientWidth || 600, H = Math.max(240, Math.min(360, W * 0.55)), m = {t: 10, r: 10, b: 24, l: 58};
+  const x = d3.scaleUtc().domain([hist[0].d, f[f.length - 1].d]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain(d3.extent([...hist.flatMap((r) => [r.lo, r.hi]), ...f.flatMap((r) => [r.p10, r.p90])])).nice().range([H - m.b, m.t]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('aria-label', `${current}: precio semanal de los últimos dos años y pronóstico a 4 semanas`);
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110)))
+    .tickFormat((d) => d.getUTCMonth() === 0 ? d.getUTCFullYear() : MONTHS[d.getUTCMonth()]).tickSizeOuter(0));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(cop));
+  svg.append('path').datum(hist).attr('d', d3.area().x((r) => x(r.d)).y0((r) => y(r.lo)).y1((r) => y(r.hi))).attr('fill', 'var(--band)');
+  svg.append('path').datum(hist).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.mean))).attr('fill', 'none').attr('stroke', 'var(--c1)').attr('stroke-width', 1.75);
+  svg.append('path').datum(fl).attr('d', d3.area().x((r) => x(r.d)).y0((r) => y(r.p10)).y1((r) => y(r.p90))).attr('fill', 'var(--c2)').attr('opacity', .3);
+  svg.append('path').datum(fl).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.p50))).attr('fill', 'none').attr('stroke', 'var(--c2)').attr('stroke-width', 2).attr('stroke-dasharray', '5 3');
+  svg.append('g').selectAll('circle').data(f).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r.p50)).attr('r', 3).attr('fill', 'var(--c2)');
+  const tip = el('div', {className: 'tip', hidden: true});
+  const cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--muted)').attr('opacity', 0);
+  const pts = [...hist.map((r) => ({...r, k: 'h'})), ...f.map((r) => ({...r, k: 'f'}))];
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const t = x.invert(d3.pointer(ev)[0]);
+      const r = pts[d3.leastIndex(pts, (q) => Math.abs(q.d - t))];
+      cross.attr('x1', x(r.d)).attr('x2', x(r.d)).attr('opacity', 1);
+      tip.textContent = r.k === 'h' ? `${fdate(r.d)} · promedio ${cop(r.mean)} (bajo ${cop(r.lo)}, alto ${cop(r.hi)})` : `${fdate(r.d)} · esperado ${cop(r.p50)} (entre ${cop(r.p10)} y ${cop(r.p90)})`;
+      tip.hidden = false;
+      tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x(r.d) - tip.offsetWidth / 2)) + 'px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; cross.attr('opacity', 0); });
+  box.append(svg.node(), tip);
+}
+
+function drawLog(L) {
+  const done = L.filter((r) => r.actual !== '');
+  const sum = document.getElementById('logsum');
+  if (done.length) {
+    const err = d3.mean(done, (r) => Math.abs(+r.error_pct));
+    const hit = d3.mean(done, (r) => r.in_range === 'True' ? 1 : 0);
+    sum.innerHTML = `<b>${done.length}</b> predicciones ya se pueden comparar. Error promedio: <b>${err.toFixed(1).replace('.', ',')}%</b>. El precio real cayó dentro del rango <b>${Math.round(hit * 100)}%</b> de las veces (lo ideal es cerca de 80%). `;
+  } else sum.textContent = 'Todavía no llegó ningún precio real para comparar. ';
+  sum.append(`Quedan ${L.length - done.length} predicciones esperando su dato.`);
+  const tb = document.getElementById('log');
+  const rows = [...L].sort((a, b) => d3.descending(a.target_date, b.target_date) || d3.ascending(a.product, b.product)).slice(0, 200);
+  for (const r of rows) {
+    tb.append(el('tr', {},
+      el('td', {textContent: r.product}), el('td', {textContent: fdate(parse(r.origin))}), el('td', {textContent: fdate(parse(r.target_date))}),
+      el('td', {textContent: cop(r.p50)}), el('td', {textContent: `${cop(r.p10)} a ${cop(r.p90)}`}),
+      el('td', {textContent: r.actual === '' ? 'pendiente' : cop(r.actual)}),
+      el('td', {textContent: r.error_pct === '' ? '' : pct(+r.error_pct)}),
+      el('td', {textContent: r.in_range === '' ? '' : (r.in_range === 'True' ? 'sí' : 'no')})));
+  }
+}
+
+Promise.all([d3.csv('data/forecasts.csv'), d3.csv('data/history.csv'), d3.csv('data/log.csv')]).then(([fc, hist, log]) => {
+  FC = fc; HIST = hist;
+  const S = summary();
+  const o = parse(FC[0].target_date);
+  document.getElementById('origin').textContent = 'semana del ' + fdate(d3.utcDay.offset(o, -7 * +FC[0].horizon));
+  drawActions(S); drawTable(S); drawLog(log);
+  const sel = document.getElementById('sel');
+  for (const n of S.map((r) => r.product).sort((a, b) => a.localeCompare(b, 'es'))) sel.append(new Option(n, n));
+  sel.onchange = () => pick(sel.value);
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  pick(S.some((r) => r.product === fromHash) ? fromHash : S[0].product);
+  addEventListener('resize', () => drawChart(FC.filter((r) => r.product === current).sort((a, b) => a.horizon - b.horizon)));
+}).catch(() => { document.querySelector('main').prepend(el('p', {className: 'up', textContent: 'No se pudieron cargar los datos.'})); });
+</script>
+</body>
+</html>

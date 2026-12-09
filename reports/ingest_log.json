@@ -1,0 +1,81 @@
+{
+ "files": 736,
+ "parsed": 735,
+ "failures": [
+  [
+   "<empty>",
+   "no target-market rows"
+  ]
+ ],
+ "moves": [
+  [
+   "Anexo_Bol_Semanal_SIPSA_marzo23_2013.xls",
+   "2013-03-23",
+   "moved to 2013-03-30"
+  ],
+  [
+   "Anex_Bol_Semanal_nov29_05dic_2014.xls",
+   "2014-11-29",
+   "moved to 2014-12-06"
+  ],
+  [
+   "Sem_1may_8may_2015.xls",
+   "2015-04-25",
+   "moved to 2015-05-02"
+  ],
+  [
+   "Sem_18mar_24mar_2016.xls",
+   "2016-03-12",
+   "dropped: no free slot"
+  ],
+  [
+   "Sem_8abr_12abr_2017.xls",
+   "2017-04-08",
+   "moved to 2017-04-15"
+  ],
+  [
+   "Sem_20jul__27jul_2018.xlsx",
+   "2018-07-14",
+   "moved to 2018-07-21"
+  ],
+  [
+   "Sem_05dic_2020__11dic_2020.xlsx",
+   "2020-10-31",
+   "moved to alt week 2020-12-05"
+  ],
+  [
+   "anex-SIPSASemanal-30dic-05ene-2024.xlsx",
+   "2023-12-16",
+   "moved to alt week 2023-12-30"
+  ],
+  [
+   "anex-SIPSASemanal-del-6-al-12ene-2024.xlsx",
+   "2024-01-06",
+   "identical duplicate dropped"
+  ],
+  [
+   "anex-SIPSASemanal-20ene-26ene-2024.xlsx",
+   "2024-01-20",
+   "identical duplicate dropped"
+  ],
+  [
+   "anex-SIPSASemanal-09mar-16mar-2024.xlsx",
+   "2024-03-09",
+   "identical duplicate dropped"
+  ],
+  [
+   "anex-SIPSASemanal-22jun-28jun-2024.xlsx",
+   "2024-06-22",
+   "identical duplicate dropped"
+  ],
+  [
+   "anex-SIPSASemanal-10may-16may-2025p.xlsx",
+   "2025-05-10",
+   "identical duplicate dropped"
+  ]
+ ],
+ "rows": 152350,
+ "products": 265,
+ "start": "2012-11-10",
+ "end": "2026-11-28"
+}

@@ -1,0 +1,32 @@
+2026-12-07 23:10:12,374 == backtest
+2026-12-07 23:10:25,868 HTTP Request: GET https://huggingface.co/api/models/amazon/chronos-bolt-small "HTTP/1.1 200 OK"
+2026-12-07 23:10:25,959 HTTP Request: GET https://huggingface.co/api/models/amazon/chronos-bolt-small "HTTP/1.1 200 OK"
+2026-12-07 23:10:26,053 HTTP Request: GET https://huggingface.co/api/models/amazon/chronos-bolt-small/revision/main "HTTP/1.1 200 OK"
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights:  22%|##1       | 31/143 [00:00<00:00, 295.89it/s]Loading weights: 100%|##########| 143/143 [00:00<00:00, 965.14it/s]
+2026-12-07 23:10:56,927 origin 1/26 2024-11-16 done
+2026-12-07 23:11:27,200 origin 2/26 2024-12-14 done
+2026-12-07 23:11:53,801 origin 3/26 2025-01-11 done
+2026-12-07 23:12:18,611 origin 4/26 2025-02-08 done
+2026-12-07 23:12:47,165 origin 5/26 2025-03-08 done
+2026-12-07 23:13:29,236 origin 6/26 2025-04-05 done
+2026-12-07 23:14:00,642 origin 7/26 2025-05-03 done
+2026-12-07 23:14:29,457 origin 8/26 2025-05-31 done
+2026-12-07 23:15:04,085 origin 9/26 2025-06-28 done
+2026-12-07 23:15:36,143 origin 10/26 2025-07-26 done
+2026-12-07 23:16:05,289 origin 11/26 2025-08-23 done
+2026-12-07 23:16:51,805 origin 12/26 2025-09-20 done
+2026-12-07 23:17:33,370 origin 13/26 2025-10-18 done
+2026-12-07 23:18:07,347 origin 14/26 2025-11-15 done
+2026-12-07 23:18:31,930 origin 15/26 2025-12-13 done
+2026-12-07 23:18:56,186 origin 16/26 2026-01-17 done
+2026-12-07 23:19:20,253 origin 17/26 2026-02-14 done
+2026-12-07 23:19:47,181 origin 18/26 2026-03-14 done
+2026-12-07 23:20:32,065 origin 19/26 2026-04-11 done
+2026-12-07 23:21:06,614 origin 20/26 2026-05-09 done
+2026-12-07 23:21:36,791 origin 21/26 2026-06-06 done
+2026-12-07 23:22:06,075 origin 22/26 2026-07-04 done
+2026-12-07 23:22:34,583 origin 23/26 2026-08-01 done
+2026-12-07 23:23:04,169 origin 24/26 2026-08-29 done
+2026-12-07 23:23:35,308 origin 25/26 2026-10-03 done
+2026-12-07 23:24:04,853 origin 26/26 2026-10-31 done
+2026-12-07 23:24:05,233 backtest -> {"origins": ["2024-11-16", "2026-10-31"], "n_origins": 26, "models": ["naive", "seasonal_naive", "sarimax", "lightgbm", "chronos_bolt_small"], "notes": []}
