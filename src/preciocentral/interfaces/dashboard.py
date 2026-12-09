@@ -239,8 +239,8 @@ def build_app():
                     f"y {vs}.")
         return chart(prices, fc, product, years), advice_md, table, f"{why_md}\n\n{note}"
 
-    with gr.Blocks(title="PrecioCentral Medellín") as app:
-        gr.Markdown(f"# PrecioCentral Medellín\nPronóstico semanal de precios al por mayor en la Central "
+    with gr.Blocks(title="¿A cómo el kilo?") as app:
+        gr.Markdown(f"# ¿A cómo el kilo?\nPronóstico semanal de precios al por mayor en la Central "
                     f"Mayorista de Antioquia (datos del DANE). Último dato: semana del **{origin}**. "
                     f"Son estimaciones, no promesas.\n\n> {EDU_NOTE}")
         with gr.Tab("Qué hacer"):

@@ -1,4 +1,6 @@
-# PrecioCentral Medellín
+# ¿A cómo el kilo?
+
+Wholesale price forecasts for Medellín's Central Mayorista (formerly *PrecioCentral Medellín*).
 
 Weekly wholesale price forecasts for the **Central Mayorista de Antioquia**, 1 to 4 weeks ahead.
 Each forecast comes with a P10–P50–P90 range and a short explanation of what is driving it.
@@ -9,7 +11,7 @@ in [docs/eda.md](docs/eda.md), and the backtest numbers in [docs/results.md](doc
 > Mayorista de Antioquia. Forecasts are model estimates and can be wrong; they are not financial
 > or purchasing advice.
 
-**Live site (Spanish):** https://diegocantero.github.io/preciocentral-medellin/
+**Live site (Spanish):** https://diegocantero.github.io/a-como-el-kilo/
 
 ## Quick start (Windows, Git Bash)
 

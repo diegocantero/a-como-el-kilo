@@ -1,4 +1,4 @@
-# PrecioCentral Medellín — Project Plan
+# ¿A cómo el kilo? (formerly PrecioCentral Medellín) — Project Plan
 
 Forecast weekly wholesale food prices at the Central Mayorista de Antioquia (Medellín),
 1–4 weeks ahead, with uncertainty ranges and a plain-language explanation of the drivers.
